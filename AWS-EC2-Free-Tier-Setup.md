@@ -40,8 +40,9 @@ I haven't had a chance to use Docker yet so we'll be running on the VM itself. T
 cd /var/www && sudo git clone https://github.com/Robpol86/Flask-Large-Application-Example.git pypi_portal
 sudo pip install -r /var/www/pypi_portal/requirements.txt  # blasphemy I know.
 sudo useradd -rs /sbin/nologin pypi_portal
-sudo mkdir -m 700 /var/log/pypi_portal /etc/pypi_portal
-sudo chown pypi_portal /var/log/pypi_portal /etc/pypi_portal
+sudo mkdir -m 750 /var/log/pypi_portal /etc/pypi_portal
+sudo chown pypi_portal:pypi_portal /var/log/pypi_portal
+sudo chgrp pypi_portal /etc/pypi_portal
 ```
 
 We also need to overwrite some settings in the Flask config. ADMINS must remain a list, so don't omit that hyphen even if it's just one email address.
@@ -63,7 +64,7 @@ sudo runuser pypi_portal -s /bin/bash -c "./manage.py create_all --config_prod"
 
 # Finalize with systemd
 
-Finally we'll create three systemd .service files. One for the Flask app, another for Celery Beat, and a third for a single Celery worker. After that we'll start up the application and ensure it starts up after a reboot (we need to reboot anyway since yum update probably installed a new kernel).
+Finally we'll create three systemd `.service` files. One for the Flask app, another for Celery Beat, and a third for a single Celery worker. After that we'll start up the application and ensure it starts up after a reboot (we need to reboot anyway since yum update probably installed a new kernel).
 
 Create these files:
 
