@@ -39,7 +39,6 @@ I haven't had a chance to use Docker yet so we'll be running on the VM itself. T
 ```bash
 cd /var/www && sudo git clone https://github.com/Robpol86/Flask-Large-Application-Example.git
 sudo pip install -r /var/www/Flask-Large-Application-Example/requirements.txt  # blasphemy I know.
-./Flask-Large-Application-Example/manage.py create_all --config_prod
 sudo useradd -rs /sbin/nologin flask_celery
 sudo mkdir -m 700 /var/log/pypi_portal /etc/pypi_portal
 sudo chown flask_celery:apache /var/log/pypi_portal /etc/pypi_portal
@@ -53,6 +52,13 @@ ADMINS:
     - <your email address>
 SECRET_KEY: <openssl rand -base64 64>
 _SQLALCHEMY_DATABASE_PASSWORD: <insert password>
+```
+
+Lets test everything so far by creating database tables.
+
+```bash
+cd /var/www/Flask-Large-Application-Example
+sudo runuser flask_celery -s /bin/bash -c "./manage.py create_all --config_prod"
 ```
 
 Next we'll create three systemd .service files. One for the Flask app, another for Celery Beat, and a third for a single Celery worker.
