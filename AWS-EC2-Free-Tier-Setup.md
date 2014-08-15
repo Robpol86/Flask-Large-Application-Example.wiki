@@ -39,7 +39,35 @@ I haven't had a chance to use Docker yet so we'll be running on the VM itself. T
 ```bash
 cd /var/www && sudo git clone https://github.com/Robpol86/Flask-Large-Application-Example.git
 sudo pip install -r /var/www/Flask-Large-Application-Example/requirements.txt  # blasphemy I know.
+./Flask-Large-Application-Example/manage.py create_all --config_prod
 sudo useradd -rs /sbin/nologin flask_celery
 sudo mkdir -m 700 /var/log/pypi_portal
 sudo chown flask_celery:apache /var/log/pypi_portal
+```
+
+We also need to overwrite some settings in the Flask config. ADMINS must remain a list, so don't omit that hyphen even if it's just one email address.
+
+```yaml
+# Save as /etc/pypi_portal/config.yml
+ADMINS:
+    - <your email address>
+SECRET_KEY: <generate a long random string>
+_SQLALCHEMY_DATABASE_PASSWORD: <insert password>
+```
+
+Next we'll create three systemd .service files. One for the Flask app, another for Celery Beat, and a third for a single Celery worker.
+
+```ini
+# Save as /usr/lib/systemd/system/pypi-portal-celeryworker1.service
+[Unit]
+Description=PyPI Portal Celery Worker1 Daemon
+After=redis.service
+After=mariadb.service
+
+[Service]
+WorkingDirectory=/var/www/Flask-Large-Application-Example
+ExecStart=./manage.py celeryworker -n1 -l /var/log/pypi_portal --config_prod
+
+[Install]
+WantedBy=multi-user.target
 ```
