@@ -12,15 +12,16 @@ Once you start the instance, run these commands:
 sudo yum update
 sudo yum install wget git iptables-services mariadb-server MySQL-python
 sudo systemctl start iptables
+sudo systemctl enable iptables
 wget http://dl.fedoraproject.org/pub/epel/beta/7/x86_64/python-pip-1.3.1-4.el7.noarch.rpm
 wget http://dl.fedoraproject.org/pub/epel/beta/7/x86_64/redis-2.8.13-3.el7.x86_64.rpm
 wget http://dl.fedoraproject.org/pub/epel/beta/7/x86_64/jemalloc-3.6.0-1.el7.x86_64.rpm
 sudo yum install python-pip-1.3.1-4.el7.noarch.rpm
 sudo yum install redis-2.8.13-3.el7.x86_64.rpm jemalloc-3.6.0-1.el7.x86_64.rpm
-sudo systemctl enable redis
 sudo systemctl start redis
-sudo systemctl enable mariadb-server
 sudo systemctl start mariadb
+sudo systemctl enable redis
+sudo systemctl enable mariadb-server
 mysql_secure_installation
 mysql -u root -p
 ```
@@ -36,7 +37,7 @@ FLUSH PRIVILEGES;
 
 ## Git Clone and Add User
 
-I haven't had a chance to use Docker yet so we'll be running on the VM itself. This section will cover cloning the git repo, adding the `pypi_portal` Linux user, and preparing the environment.
+I haven't had a chance to use Docker yet so we'll be running on the instance itself. This section will cover cloning the git repo, adding the `pypi_portal` Linux user, and preparing the environment.
 
 ```bash
 cd /var/www && sudo git clone https://github.com/Robpol86/Flask-Large-Application-Example.git pypi_portal
