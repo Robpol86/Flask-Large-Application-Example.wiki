@@ -1,1 +1,1 @@
-Welcome to the Flask-Large-Application-Example wiki!
+Please look at the sidebar for more documentation about this example application. There you should find instructions on how to get PyPI Portal up and running in various free tiers of cloud providers.
