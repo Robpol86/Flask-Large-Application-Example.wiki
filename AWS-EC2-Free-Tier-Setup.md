@@ -1,6 +1,6 @@
 These are the steps I took to get PyPI Portal up and running on an Amazon Elastic Compute Cloud instance using their free tier. I didn't bother using their managed databases, the steps below include installing `redis-server` and `mariadb-server` locally on the instance.
 
-For a production application you'll probably want to package it properly without the tests and other files, but for simplicity's sake this guide will just have you clone the repo and launch the application using systemd and Apache (using mod-wsgi). I won't bother using Python `virtualenvs` here either. This guide will assume you're running under a **RHEL7 64-bit t2.micro** EC2 instance.
+For a production application you'll probably want to package it properly without the tests and other files, but for simplicity's sake this guide will just have you clone the repo and launch the application using systemd. I won't bother using Python `virtualenvs` here either. This guide will assume you're running under a **RHEL7 64-bit t2.micro** EC2 instance.
 
 ## Installing Dependencies
 
@@ -8,7 +8,7 @@ Once you start the instance, run these commands:
 
 ```bash
 sudo yum update
-sudo yum install wget git httpd
+sudo yum install wget git
 wget http://dl.fedoraproject.org/pub/epel/beta/7/x86_64/python-pip-1.3.1-4.el7.noarch.rpm
 wget http://dl.fedoraproject.org/pub/epel/beta/7/x86_64/redis-2.8.13-3.el7.x86_64.rpm
 wget http://dl.fedoraproject.org/pub/epel/beta/7/x86_64/jemalloc-3.6.0-1.el7.x86_64.rpm
@@ -34,14 +34,14 @@ FLUSH PRIVILEGES;
 
 ## Git Clone and Add User
 
-I haven't had a chance to use Docker yet so we'll be running on the VM itself. This section will cover cloning the git repo, adding the `flask_celery` Linux user, and preparing the environment.
+I haven't had a chance to use Docker yet so we'll be running on the VM itself. This section will cover cloning the git repo, adding the `pypi_portal` Linux user, and preparing the environment.
 
 ```bash
-cd /var/www && sudo git clone https://github.com/Robpol86/Flask-Large-Application-Example.git
-sudo pip install -r /var/www/Flask-Large-Application-Example/requirements.txt  # blasphemy I know.
-sudo useradd -rs /sbin/nologin flask_celery
+cd /var/www && sudo git clone https://github.com/Robpol86/Flask-Large-Application-Example.git pypi_portal
+sudo pip install -r /var/www/pypi_portal/requirements.txt  # blasphemy I know.
+sudo useradd -rs /sbin/nologin pypi_portal
 sudo mkdir -m 700 /var/log/pypi_portal /etc/pypi_portal
-sudo chown flask_celery:apache /var/log/pypi_portal /etc/pypi_portal
+sudo chown pypi_portal /var/log/pypi_portal /etc/pypi_portal
 ```
 
 We also need to overwrite some settings in the Flask config. ADMINS must remain a list, so don't omit that hyphen even if it's just one email address.
@@ -57,11 +57,15 @@ _SQLALCHEMY_DATABASE_PASSWORD: <insert password>
 Lets test everything so far by creating database tables.
 
 ```bash
-cd /var/www/Flask-Large-Application-Example
-sudo runuser flask_celery -s /bin/bash -c "./manage.py create_all --config_prod"
+cd /var/www/pypi_portal
+sudo runuser pypi_portal -s /bin/bash -c "./manage.py create_all --config_prod"
 ```
 
-Next we'll create three systemd .service files. One for the Flask app, another for Celery Beat, and a third for a single Celery worker.
+# Finalize with systemd
+
+Finally we'll create three systemd .service files. One for the Flask app, another for Celery Beat, and a third for a single Celery worker. After that we'll start up the application and ensure it starts up after a reboot (we need to reboot anyway since yum update probably installed a new kernel).
+
+Create these files:
 
 ```ini
 # Save as /usr/lib/systemd/system/pypi-portal-celeryworker1.service
@@ -71,9 +75,9 @@ After=redis.service
 After=mariadb.service
 
 [Service]
-ExecStart=/var/www/Flask-Large-Application-Example/manage.py celeryworker -n1 -l /var/log/pypi_portal --config_prod
-User=flask_celery
-Group=flask_celery
+ExecStart=/var/www/pypi_portal/manage.py celeryworker -n1 -l /var/log/pypi_portal --config_prod
+User=pypi_portal
+Group=pypi_portal
 
 [Install]
 WantedBy=multi-user.target
@@ -87,9 +91,9 @@ After=redis.service
 After=mariadb.service
 
 [Service]
-ExecStart=/var/www/Flask-Large-Application-Example/manage.py celerybeat -l /var/log/pypi_portal --config_prod
-User=flask_celery
-Group=flask_celery
+ExecStart=/var/www/pypi_portal/manage.py celerybeat -l /var/log/pypi_portal --config_prod
+User=pypi_portal
+Group=pypi_portal
 
 [Install]
 WantedBy=multi-user.target
@@ -103,12 +107,20 @@ After=redis.service
 After=mariadb.service
 
 [Service]
-ExecStart=/var/www/Flask-Large-Application-Example/manage.py tornadoserver -p 5000 -l /var/log/pypi_portal --config_prod
-User=flask_celery
-Group=flask_celery
+ExecStart=/var/www/pypi_portal/manage.py tornadoserver -p 5000 -l /var/log/pypi_portal --config_prod
+User=pypi_portal
+Group=pypi_portal
 
 [Install]
 WantedBy=multi-user.target
+```
+
+Now lets start the services. This should all work but just in case I would start them up one at a time, looking at a before and after of the process table (ps aux |grep pypi) and checking the log files.
+
+```bash
+sudo systemctl start pypi-portal-celeryworker1.service
+sudo systemctl start pypi-portal-celerybeat.service
+sudo systemctl start pypi-portal-tornadoserver.service
 ```
 
 ```bash
