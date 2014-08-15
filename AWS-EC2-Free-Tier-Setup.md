@@ -8,7 +8,8 @@ Once you start the instance, run these commands:
 
 ```bash
 sudo yum update
-sudo yum install wget git
+sudo yum install wget git iptables-services mariadb-server MySQL-python
+sudo systemctl start iptables
 wget http://dl.fedoraproject.org/pub/epel/beta/7/x86_64/python-pip-1.3.1-4.el7.noarch.rpm
 wget http://dl.fedoraproject.org/pub/epel/beta/7/x86_64/redis-2.8.13-3.el7.x86_64.rpm
 wget http://dl.fedoraproject.org/pub/epel/beta/7/x86_64/jemalloc-3.6.0-1.el7.x86_64.rpm
@@ -16,7 +17,6 @@ sudo yum install python-pip-1.3.1-4.el7.noarch.rpm
 sudo yum install redis-2.8.13-3.el7.x86_64.rpm jemalloc-3.6.0-1.el7.x86_64.rpm
 sudo systemctl enable redis
 sudo systemctl start redis
-sudo yum install mariadb-server MySQL-python
 sudo systemctl enable mariadb-server
 sudo systemctl start mariadb
 mysql_secure_installation
@@ -134,4 +134,11 @@ systemctl status pypi-portal-tornadoserver.service
 sudo systemctl enable pypi-portal-celeryworker1.service
 sudo systemctl enable pypi-portal-celerybeat.service
 sudo systemctl enable pypi-portal-tornadoserver.service
+```
+
+Now open up the port and you should be able to reach the application from a web browser. Don't forget to add TCP80 in your Security Group on the AWS Console.
+
+```bash
+sudo iptables -A PREROUTING -t nat -p tcp --dport 80 -j REDIRECT --to-port 5000
+sudo su - -c "iptables-save > /etc/sysconfig/iptables"
 ```
