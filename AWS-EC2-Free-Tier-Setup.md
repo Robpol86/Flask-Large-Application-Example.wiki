@@ -92,7 +92,7 @@ After=redis.service
 After=mariadb.service
 
 [Service]
-ExecStart=/var/www/pypi_portal/manage.py celerybeat -s /var/run/pypi_portal/celery_beat --pid=/var/run/pypi_portal/celery_beat.pid -l /var/log/pypi_portal --config_prod
+ExecStart=/var/www/pypi_portal/manage.py celerybeat -s /var/run/pypi_portal/celery_beat.db --pid=/var/run/pypi_portal/celery_beat.pid -l /var/log/pypi_portal --config_prod
 User=pypi_portal
 Group=pypi_portal
 
@@ -122,6 +122,12 @@ Now lets start the services. This should all work but just in case I would start
 sudo systemctl start pypi-portal-celeryworker1.service
 sudo systemctl start pypi-portal-celerybeat.service
 sudo systemctl start pypi-portal-tornadoserver.service
+```
+
+```bash
+systemctl status pypi-portal-celeryworker1.service
+systemctl status pypi-portal-celerybeat.service
+systemctl status pypi-portal-tornadoserver.service
 ```
 
 ```bash
