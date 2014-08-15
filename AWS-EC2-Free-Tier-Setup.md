@@ -41,8 +41,8 @@ cd /var/www && sudo git clone https://github.com/Robpol86/Flask-Large-Applicatio
 sudo pip install -r /var/www/Flask-Large-Application-Example/requirements.txt  # blasphemy I know.
 ./Flask-Large-Application-Example/manage.py create_all --config_prod
 sudo useradd -rs /sbin/nologin flask_celery
-sudo mkdir -m 700 /var/log/pypi_portal
-sudo chown flask_celery:apache /var/log/pypi_portal
+sudo mkdir -m 700 /var/log/pypi_portal /etc/pypi_portal
+sudo chown flask_celery:apache /var/log/pypi_portal /etc/pypi_portal
 ```
 
 We also need to overwrite some settings in the Flask config. ADMINS must remain a list, so don't omit that hyphen even if it's just one email address.
