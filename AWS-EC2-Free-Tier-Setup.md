@@ -71,9 +71,48 @@ After=redis.service
 After=mariadb.service
 
 [Service]
-WorkingDirectory=/var/www/Flask-Large-Application-Example
-ExecStart=./manage.py celeryworker -n1 -l /var/log/pypi_portal --config_prod
+ExecStart=/var/www/Flask-Large-Application-Example/manage.py celeryworker -n1 -l /var/log/pypi_portal --config_prod
+User=flask_celery
+Group=flask_celery
 
 [Install]
 WantedBy=multi-user.target
+```
+
+```ini
+# Save as /usr/lib/systemd/system/pypi-portal-celerybeat.service
+[Unit]
+Description=PyPI Portal Celery Beat Daemon
+After=redis.service
+After=mariadb.service
+
+[Service]
+ExecStart=/var/www/Flask-Large-Application-Example/manage.py celerybeat -l /var/log/pypi_portal --config_prod
+User=flask_celery
+Group=flask_celery
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```ini
+# Save as /usr/lib/systemd/system/pypi-portal-tornadoserver.service
+[Unit]
+Description=PyPI Portal Flask+Tornado Web App
+After=redis.service
+After=mariadb.service
+
+[Service]
+ExecStart=/var/www/Flask-Large-Application-Example/manage.py tornadoserver -p 5000 -l /var/log/pypi_portal --config_prod
+User=flask_celery
+Group=flask_celery
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+sudo systemctl enable pypi-portal-celeryworker1.service
+sudo systemctl enable pypi-portal-celerybeat.service
+sudo systemctl enable pypi-portal-tornadoserver.service
 ```
