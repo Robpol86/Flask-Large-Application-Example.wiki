@@ -59,7 +59,9 @@ We also need to overwrite some settings in the Flask config. ADMINS must remain 
 # Save as /etc/pypi_portal/config.yml
 ADMINS:
     - <your email address>
+MAIL_SERVER: <amazon ses smtp server>
 SECRET_KEY: <openssl rand -base64 64>
+SERVER_NAME: <public dns name>
 _SQLALCHEMY_DATABASE_PASSWORD: <insert password>
 ```
 
