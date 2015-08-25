@@ -1,7 +1,5 @@
 These are the steps I took to get PyPI Portal up and running on an Amazon Elastic Compute Cloud instance using their free tier. I didn't bother using their managed databases, the steps below include installing `redis-server` and `mariadb-server` locally on the instance.
 
-You can check out my running instance at: http://ec2-54-213-40-230.us-west-2.compute.amazonaws.com/
-
 For a production application you'll probably want to package it properly without the tests and other files, but for simplicity's sake this guide will just have you clone the repo and launch the application using systemd. I won't bother using Python `virtualenvs` here either. This guide will assume you're running under a **RHEL7 64-bit t2.micro** EC2 instance.
 
 ## Installing Dependencies
